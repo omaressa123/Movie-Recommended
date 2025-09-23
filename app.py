@@ -4,7 +4,7 @@ import requests
 from sklearn.metrics.pairwise import linear_kernel
 
 # 🔑 TMDB API Key
-API_KEY = "a171778df0c4e958ff41eda7b92e3ef3"  
+API_KEY = "api key"  
 
 def get_poster(title):
     """Fetch poster image from TMDB API"""
@@ -81,3 +81,4 @@ if st.sidebar.button("🔍 Show Recommendations"):
                     st.markdown(f"**Release Date:** {row['release_date']}")
                     st.markdown(f"⭐ **Rating:** {row['vote_average']} (Votes: {row['vote_count']})")
                 st.markdown("---")
+
