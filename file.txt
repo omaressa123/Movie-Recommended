@@ -1,0 +1,65 @@
+Project Name: Movie Recommender System
+
+**1. Introduction**
+This project implements a movie recommendation system that suggests similar movies to a user based on a movie title they provide. The system uses a pre-trained machine learning model and leverages the TMDB (The Movie Database) API to fetch movie posters, enhancing the visual appeal of the recommendations.
+
+**2. Architecture**
+
+The project follows a client-server architecture:
+
+*   **Frontend (Client):** Developed using HTML, CSS, and JavaScript. It provides a user interface for entering movie titles and displaying recommendations, including movie posters. The `script.js` handles the asynchronous communication with the backend.
+*   **Backend (Server):** Implemented using Flask, a Python web framework. The backend is responsible for:
+    *   Serving the static frontend files (`index.html`, `style.css`, `script.js`).
+    *   Loading the pre-trained movie recommendation model (`movie_recommender.pkl`).
+    *   Exposing an API endpoint (`/recommend`) to receive movie titles and return recommendations.
+    *   Utilizing the TMDB API to retrieve movie poster URLs.
+
+**3. Data and Model**
+
+*   **Dataset:** The `TMDB_movie_dataset_v11.csv` file contains movie data used for training the recommendation model.
+*   **Recommendation Model:** The `movie_recommender.pkl` file stores a serialized machine learning model (likely using TF-IDF and cosine similarity, as indicated by `linear_kernel` in `app.py`) that calculates movie similarities.
+
+**4. Key Components**
+
+*   **`app.py`:**
+    *   Initializes the Flask application.
+    *   Loads the `movie_recommender.pkl` model and `df` (DataFrame of movie data).
+    *   Defines `get_poster(title)`: A function to fetch a movie poster URL from the TMDB API using a hardcoded `API_KEY`.
+    *   Defines `recommend(movie_index, tfidf_matrix, top_n)`: Core recommendation logic using `linear_kernel` to find similar movies based on TF-IDF vectors.
+    *   Defines `recommend_movies(title, n)`: A wrapper function to get recommendations by movie title, handling cases where the movie is not found.
+    *   **Routes:**
+        *   `/`: Serves `templates/index.html`.
+        *   `/recommend` (POST): Accepts a JSON payload with a `movie` title, processes it, and returns a JSON array of recommended movie titles and their poster URLs.
+
+*   **`templates/index.html`:**
+    *   The main HTML page for the user interface.
+    *   Includes a form for movie input and a container for displaying recommendations.
+    *   Links to `static/style.css` and `static/script.js` using Flask's `url_for` for proper static file handling.
+
+*   **`static/style.css`:**
+    *   Provides styling for the web interface, implementing a dark theme with distinct, not-too-bright colors for a modern look.
+    *   Defines styles for the overall page, container, input form, buttons, and individual movie cards, including image styling.
+
+*   **`static/script.js`:**
+    *   Contains client-side JavaScript logic.
+    *   Handles the submission of the movie recommendation form.
+    *   Sends a POST request to the `/recommend` API endpoint with the entered movie title.
+    *   Parses the JSON response from the backend.
+    *   Dynamically creates and displays movie cards, including titles and posters, in the `recommendations` div.
+    *   Includes basic error handling for API calls.
+
+**5. Dependencies**
+
+The Python dependencies can be installed using `pip`:
+
+*   `Flask`
+*   `requests`
+*   `scikit-learn`
+*   `pandas`
+
+**6. How to Run**
+
+1.  Ensure all dependencies are installed.
+2.  Run `python app.py` in your terminal.
+3.  Open `http://127.0.0.1:5000/` in your web browser.
+4.  Enter a movie title in the input field and click "Get Recommendations".
