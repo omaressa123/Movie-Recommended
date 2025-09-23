@@ -1,10 +1,10 @@
-import streamlit as st
+from flask import Flask, render_template, request, jsonify
 import pickle
 import requests
 from sklearn.metrics.pairwise import linear_kernel
 
 # 🔑 TMDB API Key
-API_KEY = "api key"  
+API_KEY = "a171778df0c4e958ff41eda7b92e3ef3"  
 
 def get_poster(title):
     """Fetch poster image from TMDB API"""
@@ -33,52 +33,34 @@ def recommend_movies(title, n=10):
     movie_indices = recommend(idx, tfidf_matrix, top_n=n)
     return df.iloc[movie_indices]
 
-# 🎨 Streamlit UI
-st.set_page_config(page_title="🎬 Movie Recommendation", layout="wide")
+app = Flask(__name__)
 
-# Custom CSS
-st.markdown("""
-<style>
-    .stImage img {border-radius: 12px;}
-    .stButton>button {
-        background-color: #FF4B4B;
-        color: white;
-        border-radius: 8px;
-        font-size: 16px;
-        font-weight: bold;
-    }
-</style>
-""", unsafe_allow_html=True)
+@app.route('/')
+def index():
+    return render_template('index.html')
 
-st.title("🎥 Movie Recommendation System")
-st.markdown("Find similar movies based on your favorite film!")
+@app.route('/recommend', methods=['POST'])
+def recommend_api():
+    data = request.get_json()
+    movie_title = data.get('movie')
+    if not movie_title:
+        return jsonify({'error': 'Movie title not provided'}), 400
 
-# Sidebar
-with st.sidebar:
-    st.header("⚙️ Settings")
-    movie_name = st.text_input("🎬 Enter a film name :")
-    top_n = st.slider("📊 Number of recommendations :", 1, 20, 5)
-    st.markdown("---")
-    st.markdown("Made with ❤️ using **Streamlit**")
+    recommended_movies = recommend_movies(movie_title)
 
-# Recommendations
-if st.sidebar.button("🔍 Show Recommendations"):
-    results = recommend_movies(movie_name, top_n)
-    if results is None:
-        st.error(f"❌ Film '{movie_name}' not found.")
-    else:
-        st.success(f"✅ Found {len(results)} recommendations for **{movie_name}**")
+    if recommended_movies is None:
+        return jsonify({'error': f'Movie \'{movie_title}\' not found.'}), 404
 
-        # Display in cards
-        for _, row in results.iterrows():
-            with st.container():
-                col1, col2 = st.columns([1,3])
-                with col1:
-                    poster_url = get_poster(row['title'])
-                    st.image(poster_url, caption=row['title'], use_column_width=True)
-                with col2:
-                    st.subheader(row['title'])
-                    st.markdown(f"**Release Date:** {row['release_date']}")
-                    st.markdown(f"⭐ **Rating:** {row['vote_average']} (Votes: {row['vote_count']})")
-                st.markdown("---")
+    movies_with_posters = []
+    for _, row in recommended_movies.iterrows():
+        poster_url = get_poster(row['title'])
+        movies_with_posters.append({
+            'title': row['title'],
+            'poster_url': poster_url
+        })
 
+    return jsonify(movies_with_posters)
+
+
+if __name__ == '__main__':
+    app.run(debug=True)
